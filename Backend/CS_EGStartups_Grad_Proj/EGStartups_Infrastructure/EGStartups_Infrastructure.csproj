@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\EGStartups_Application\EGStartups_Application.csproj" />
+    <ProjectReference Include="..\Persistence\EGStartups_Persistence.csproj" />
   </ItemGroup>
 
 </Project>
