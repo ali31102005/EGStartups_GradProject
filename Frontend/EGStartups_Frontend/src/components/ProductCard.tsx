@@ -20,7 +20,7 @@ const product1: Product = {
   name: "Sun block",
   image: "",
   price: 150,
-  creator: { id: "1", name: "Bobana", avatar: "butterflyImg" },
+  creator: { id: "1", name: "Bobana", avatar: "butterflyImg", city: "Cairo" },
 };
 
 
@@ -68,12 +68,12 @@ export default function ProductCard({
       </div>
 
       <div className="grid grid-cols-2 gap-3">
-        <ButtonSecondary className="size-xs" onClick={() => onBuy?.(id)}>
-          شراء
-        </ButtonSecondary>
         <Button className="size-xs" onClick={() => onAddToCart?.(id)}>
           للسلة
         </Button>
+        <ButtonSecondary className="size-xs" onClick={() => onBuy?.(id)}>
+          شراء
+        </ButtonSecondary>
       </div>
     </article>
   );

@@ -39,6 +39,7 @@
   },
   "devDependencies": {
     "@iconify-json/ant-design": "^1.2.9",
+    "@iconify-json/fa7-solid": "^1.2.5",
     "@svgr/core": "^8.1.0",
     "@svgr/plugin-jsx": "^8.1.0",
     "@types/react": "^19.3.3",

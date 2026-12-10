@@ -1,12 +1,13 @@
 import './App.css'
-import NavBar from './components/NavBar'
+import ProductPage from './pages/marketplace/ProductPage'
+import { mockProduct, mockProductDetails } from './mocks/products'
 
 function App() {
   
 
   return (
     <>
-      <NavBar></NavBar>
+      <ProductPage product={mockProductDetails} moreFromCreator={[mockProduct]}></ProductPage>
     </>
   )
 }
