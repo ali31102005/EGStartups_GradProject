@@ -57,6 +57,7 @@ namespace EGStartups_Infrastructure.Authentication
             {
                 UserName = request.Email,
                 Email = request.Email,
+                RegisteredAt = DateTimeOffset.UtcNow,
                 //DisplayName = request.DisplayName
             };
 

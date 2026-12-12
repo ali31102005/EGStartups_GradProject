@@ -9,6 +9,7 @@ namespace EGStartups_Persistence.Identity
 {
     public class ApplicationUser : IdentityUser<Guid>
     {
+        public DateTimeOffset? RegisteredAt { get; set; }
     }
 
 }

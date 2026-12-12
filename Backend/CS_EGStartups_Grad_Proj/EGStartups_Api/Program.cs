@@ -28,6 +28,7 @@ builder.Services.AddProblemDetails();
 
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddHostedService<EmailOutboxBackgroundService>();
+builder.Services.AddHostedService<UnconfirmedUserCleanupBackgroundService>();
 
 builder.Services.AddRateLimiter(options =>
 {
