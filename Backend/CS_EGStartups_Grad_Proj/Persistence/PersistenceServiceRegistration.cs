@@ -38,6 +38,7 @@ namespace EGStartups_Persistence
                 .AddIdentityCore<ApplicationUser>(options =>
                 {
                     options.User.RequireUniqueEmail = true;
+                    options.SignIn.RequireConfirmedEmail = true;
 
                     options.Password.RequiredLength = 8;
                     options.Password.RequireDigit = true;

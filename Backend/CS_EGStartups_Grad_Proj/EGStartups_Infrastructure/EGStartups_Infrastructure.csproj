@@ -11,4 +11,8 @@
     <ProjectReference Include="..\Persistence\EGStartups_Persistence.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="MailKit" Version="5.1.0" />
+  </ItemGroup>
+
 </Project>

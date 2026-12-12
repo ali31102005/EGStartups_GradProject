@@ -8,4 +8,4 @@ public sealed record RegisterUserCommand(
     string Password,
     string ConfirmPassword
     //string DisplayName
-    ) : IRequest<AuthResponse>;
+    ) : IRequest<RegistrationResponse>;

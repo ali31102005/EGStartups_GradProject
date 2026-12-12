@@ -5,9 +5,11 @@ using MediatR;
 namespace EGStartups_Application.Features.Authentication.Register;
 
 public sealed class RegisterUserCommandHandler(IAuthenticationService authenticationService)
-    : IRequestHandler<RegisterUserCommand, AuthResponse>
+    : IRequestHandler<RegisterUserCommand, RegistrationResponse>
 {
-    public Task<AuthResponse> Handle(RegisterUserCommand request, CancellationToken cancellationToken)
+    public Task<RegistrationResponse> Handle(
+        RegisterUserCommand request,
+        CancellationToken cancellationToken)
     {
         var registerRequest = new RegisterUserRequest(
             request.Email,

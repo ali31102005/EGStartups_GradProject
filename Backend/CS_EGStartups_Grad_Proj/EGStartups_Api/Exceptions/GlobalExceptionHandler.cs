@@ -18,9 +18,6 @@ namespace EGStartups_Api.Exceptions
                 UnauthorizedAccessException =>
                     StatusCodes.Status401Unauthorized,
 
-                InvalidOperationException =>
-                    StatusCodes.Status400BadRequest,
-
                 FluentValidation.ValidationException =>
                     StatusCodes.Status400BadRequest,
 
@@ -53,7 +50,9 @@ namespace EGStartups_Api.Exceptions
                 },
                 Detail = statusCode == StatusCodes.Status500InternalServerError
                     ? "An error occurred while processing your request."
-                    : exception.Message,
+                    : statusCode == StatusCodes.Status401Unauthorized
+                        ? "The supplied credentials or token are invalid."
+                        : exception.Message,
                 Instance = httpContext.Request.Path
             };
 

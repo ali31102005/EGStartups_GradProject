@@ -18,9 +18,15 @@ namespace EGStartups_Infrastructure
         {
             services.Configure<JwtOptions>(
                 configuration.GetSection(JwtOptions.SectionName));
+            services.Configure<EmailConfirmationOptions>(
+                configuration.GetSection(EmailConfirmationOptions.SectionName));
+            services.Configure<SmtpOptions>(
+                configuration.GetSection(SmtpOptions.SectionName));
 
             services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
             services.AddScoped<IRefreshTokenGenerator, RefreshTokenGenerator>();
+            services.AddScoped<IEmailSender, SmtpEmailSender>();
+            services.AddScoped<IEmailOutbox, EmailOutboxQueue>();
             services.AddScoped<
                 IAuthenticationService,
                 AuthenticationService>();

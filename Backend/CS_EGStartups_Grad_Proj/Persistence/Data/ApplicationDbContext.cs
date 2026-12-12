@@ -1,4 +1,5 @@
 ﻿using EGStartups_Persistence.Identity;
+using EGStartups_Persistence.Outbox;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -18,6 +19,8 @@ namespace EGStartups_Persistence.Data
 
 
         public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+        public DbSet<EmailOutboxMessage> EmailOutboxMessages =>
+            Set<EmailOutboxMessage>();
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -38,6 +41,27 @@ namespace EGStartups_Persistence.Data
                     .WithMany()
                     .HasForeignKey(x => x.UserId)
                     .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            builder.Entity<EmailOutboxMessage>(entity =>
+            {
+                entity.HasKey(message => message.Id);
+
+                entity.Property(message => message.Recipient)
+                    .IsRequired()
+                    .HasMaxLength(256);
+
+                entity.Property(message => message.ProtectedConfirmationLink)
+                    .IsRequired();
+
+                entity.Property(message => message.LastError)
+                    .HasMaxLength(500);
+
+                entity.HasIndex(message => new
+                {
+                    message.SentAt,
+                    message.NextAttemptAt
+                });
             });
         }
 

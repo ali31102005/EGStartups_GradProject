@@ -19,9 +19,16 @@ public sealed class RegisterUserCommandValidator : AbstractValidator<RegisterUse
             .NotEmpty()
             .MinimumLength(8)
             .MaximumLength(100)
-            .Matches("[A-Z]").WithMessage("Password must contain an uppercase letter.")
-            .Matches("[a-z]").WithMessage("Password must contain a lowercase letter.")
-            .Matches("[0-9]").WithMessage("Password must contain a digit.");
+            .Must(password => password is not null && password.Any(char.IsUpper))
+                .WithMessage("Password must contain an uppercase letter.")
+            .Must(password => password is not null && password.Any(char.IsLower))
+                .WithMessage("Password must contain a lowercase letter.")
+            .Must(password => password is not null && password.Any(char.IsDigit))
+                .WithMessage("Password must contain a digit.")
+            .Must(password => password is not null &&
+                password.Any(character => !char.IsLetterOrDigit(character)))
+                .WithMessage("Password must contain a special character.");
+
 
         RuleFor(command => command.ConfirmPassword)
             .NotEmpty()

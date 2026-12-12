@@ -4,8 +4,12 @@ using EGStartups_Domain.Constants;
 using EGStartups_Persistence.Data;
 using EGStartups_Persistence.Identity;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using FluentValidation;
+using FluentValidation.Results;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -18,19 +22,34 @@ namespace EGStartups_Infrastructure.Authentication
         ApplicationDbContext dbContext,
         IJwtTokenGenerator jwtTokenGenerator,
         IRefreshTokenGenerator refreshTokenGenerator,
-        IOptions<JwtOptions> jwtOptions)
+        IOptions<JwtOptions> jwtOptions,
+        IOptions<EmailConfirmationOptions> emailConfirmationOptions,
+        IEmailOutbox emailOutbox,
+        ILogger<AuthenticationService> logger)
         : IAuthenticationService
     {
-        
 
 
 
         private readonly JwtOptions _jwtOptions = jwtOptions.Value;
+        private readonly EmailConfirmationOptions _emailConfirmationOptions =
+            emailConfirmationOptions.Value;
+        private readonly ILogger<AuthenticationService> _logger = logger;
 
-        public async Task<AuthResponse> RegisterAsync(
+
+        private const string RegistrationMessage =
+            "If an account can be created with this email, a confirmation link will be sent.";
+
+        public async Task<RegistrationResponse> RegisterAsync(
             RegisterUserRequest request,
             CancellationToken cancellationToken)
         {
+            var existingUser = await userManager.FindByEmailAsync(request.Email);
+            if (existingUser is not null)
+            {
+                return new RegistrationResponse(RegistrationMessage);
+            }
+
             await using var transaction =
                 await dbContext.Database.BeginTransactionAsync(cancellationToken);
 
@@ -41,29 +60,85 @@ namespace EGStartups_Infrastructure.Authentication
                 //DisplayName = request.DisplayName
             };
 
-            var result = await userManager.CreateAsync(
-                user,
-                request.Password);
+            IdentityResult result;
+            try
+            {
+                result = await userManager.CreateAsync(
+                    user,
+                    request.Password);
+            }
+            catch (DbUpdateException exception)
+                when (IsUniqueConstraintViolation(exception))
+            {
+                return new RegistrationResponse(RegistrationMessage);
+            }
 
             if (!result.Succeeded)
             {
-                var errors = string.Join(
-                    ", ",
-                    result.Errors.Select(error => error.Description));
+                var duplicateAccount = result.Errors.Any(error =>
+                    error.Code is "DuplicateEmail" or "DuplicateUserName");
 
-                throw new InvalidOperationException(errors);
+                if (duplicateAccount)
+                {
+                    return new RegistrationResponse(RegistrationMessage);
+                }
+
+                var errorCodes = string.Join(
+                    ", ",
+                    result.Errors.Select(error => error.Code));
+                _logger.LogWarning(
+                    "Registration was rejected by Identity. Error codes: {ErrorCodes}",
+                    errorCodes);
+
+                throw new ValidationException(
+                    new[]
+                    {
+                        new ValidationFailure(
+                            "Registration",
+                            "Registration could not be completed. Check the supplied information.")
+                    });
             }
+
             var roleResult = await userManager.AddToRoleAsync(
                 user,
                 RoleNames.Customer);
+            if (!roleResult.Succeeded)
+            {
+                var errorCodes = string.Join(
+                    ", ",
+                    roleResult.Errors.Select(error => error.Code));
 
-            var response = await GenerateAuthResponseAsync(
-                user,
+                throw new InvalidOperationException(
+                    $"Failed to assign the default role. Identity error codes: {errorCodes}");
+            }
+
+            var token = await userManager.GenerateEmailConfirmationTokenAsync(user);
+            var confirmationLink = BuildConfirmationLink(user.Id, token);
+            await emailOutbox.EnqueueConfirmationEmailAsync(
+                user.Email!,
+                confirmationLink,
                 cancellationToken);
 
             await transaction.CommitAsync(cancellationToken);
 
-            return response;
+            return new RegistrationResponse(RegistrationMessage);
+        }
+
+        public async Task<bool> ConfirmEmailAsync(
+            Guid userId,
+            string token,
+            CancellationToken cancellationToken)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            var user = await userManager.FindByIdAsync(userId.ToString());
+            if (user is null)
+            {
+                return false;
+            }
+
+            var result = await userManager.ConfirmEmailAsync(user, token);
+            return result.Succeeded;
         }
 
         public async Task<AuthResponse> LoginAsync(
@@ -73,6 +148,12 @@ namespace EGStartups_Infrastructure.Authentication
             var user = await userManager.FindByEmailAsync(request.Email);
 
             if (user is null)
+            {
+                throw new UnauthorizedAccessException(
+                    "Invalid email or password.");
+            }
+
+            if (!user.EmailConfirmed)
             {
                 throw new UnauthorizedAccessException(
                     "Invalid email or password.");
@@ -138,6 +219,12 @@ namespace EGStartups_Infrastructure.Authentication
                 storedToken.UserId.ToString());
 
             if (user is null)
+            {
+                throw new UnauthorizedAccessException(
+                    "Invalid or expired refresh token.");
+            }
+
+            if (!user.EmailConfirmed)
             {
                 throw new UnauthorizedAccessException(
                     "Invalid or expired refresh token.");
@@ -225,6 +312,28 @@ namespace EGStartups_Infrastructure.Authentication
                 refreshToken.Token,
                 refreshTokenExpiresAt);
         }
+
+        private string BuildConfirmationLink(Guid userId, string token)
+        {
+            if (!Uri.TryCreate(
+                    _emailConfirmationOptions.ConfirmationUrl,
+                    UriKind.Absolute,
+                    out var confirmationUri))
+            {
+                throw new InvalidOperationException(
+                    "Email confirmation URL is not configured correctly.");
+            }
+
+            var separator = string.IsNullOrEmpty(confirmationUri.Query) ? "?" : "&";
+            return $"{confirmationUri}{separator}userId={Uri.EscapeDataString(userId.ToString())}&token={Uri.EscapeDataString(token)}";
+        }
+
+        private static bool IsUniqueConstraintViolation(
+            DbUpdateException exception) =>
+            exception.GetBaseException() is SqlException
+            {
+                Number: 2601 or 2627
+            };
 
     }
 
