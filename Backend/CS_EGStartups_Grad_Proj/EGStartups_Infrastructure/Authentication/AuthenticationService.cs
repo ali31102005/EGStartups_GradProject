@@ -83,11 +83,26 @@ namespace EGStartups_Infrastructure.Authentication
                 request.Password,
                 lockoutOnFailure: true);
 
+            if (result.IsLockedOut)
+            {
+                throw new UnauthorizedAccessException(
+                    "Your account is locked. Please try again later or contact support.");
+            }
+            
             if (!result.Succeeded)
             {
                 throw new UnauthorizedAccessException(
                     "Invalid email or password.");
             }
+
+            if (!user.EmailConfirmed)
+            {
+                throw new UnauthorizedAccessException(
+                    "Please confirm your email before logging in..");
+            }
+
+            //user.LastLogin = DateTime.UtcNow;
+            //await userManager.UpdateAsync(user);
 
             return await GenerateAuthResponseAsync(
                 user,
