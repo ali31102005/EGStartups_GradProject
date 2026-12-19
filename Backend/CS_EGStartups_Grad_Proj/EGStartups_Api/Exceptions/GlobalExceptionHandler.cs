@@ -24,7 +24,10 @@ namespace EGStartups_Api.Exceptions
                 FluentValidation.ValidationException =>
                     StatusCodes.Status400BadRequest,
 
-                _ => StatusCodes.Status500InternalServerError
+                KeyNotFoundException =>
+                    StatusCodes.Status404NotFound,
+
+            _ => StatusCodes.Status500InternalServerError
             };
 
             if (statusCode == StatusCodes.Status500InternalServerError)

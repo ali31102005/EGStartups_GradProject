@@ -32,7 +32,7 @@ public sealed class Startup
 public enum StartupStatus
 {
     Pending = 1,
-    Approved = 2,
+    Active = 2,
     Rejected = 3,
     Suspended = 4
 }

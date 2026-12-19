@@ -24,6 +24,8 @@ namespace EGStartups_Infrastructure
             services.AddScoped<
                 IAuthenticationService,
                 AuthenticationService>();
+            services.AddScoped<ICurrentUserService, CurrentUserService>();
+            services.AddHttpContextAccessor();
 
             return services;
         }

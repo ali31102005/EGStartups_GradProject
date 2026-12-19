@@ -20,6 +20,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\EGStartups_Application\EGStartups_Application.csproj" />
     <ProjectReference Include="..\EGStartups_Domain\EGStartups_Domain.csproj" />
   </ItemGroup>
 

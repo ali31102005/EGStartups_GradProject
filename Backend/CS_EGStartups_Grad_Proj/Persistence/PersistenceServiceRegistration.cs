@@ -1,5 +1,7 @@
-﻿using EGStartups_Persistence.Data;
+﻿using EGStartups_Application.Common.Interfaces.Persistence;
+using EGStartups_Persistence.Data;
 using EGStartups_Persistence.Identity;
+using EGStartups_Persistence.Repositories;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -52,6 +54,8 @@ namespace EGStartups_Persistence
                 .AddEntityFrameworkStores<ApplicationDbContext>()
                 .AddSignInManager()
                 .AddDefaultTokenProviders();
+
+            services.AddScoped<IStartupRepository, StartupRepository>();
 
             return services;
 

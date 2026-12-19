@@ -9,12 +9,12 @@ namespace EGStartups_Domain.Constants
     public class RoleNames
     {
         public const string Customer = "Customer";
-        public const string Startup = "Startup";
+        public const string BrandOwner = "BrandOwner";
 
         public static readonly string[] All =
         [
             Customer,
-        Startup
+            BrandOwner
         ];
     }
 }

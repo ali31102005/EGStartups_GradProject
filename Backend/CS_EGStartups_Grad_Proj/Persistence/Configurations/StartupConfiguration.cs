@@ -46,8 +46,8 @@ public sealed class StartupConfiguration : IEntityTypeConfiguration<Startup>
         builder.Property(startup => startup.Status)
             .HasConversion<string>()
             .HasMaxLength(32)
-            .HasDefaultValue(StartupStatus.Pending)
-            .HasSentinel(StartupStatus.Pending);
+            .HasDefaultValue(StartupStatus.Active)
+            .HasSentinel(StartupStatus.Active);
 
         builder.HasOne<ApplicationUser>()
             .WithMany()
