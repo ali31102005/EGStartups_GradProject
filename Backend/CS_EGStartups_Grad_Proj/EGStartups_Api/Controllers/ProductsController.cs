@@ -1,0 +1,101 @@
+using EGStartups_Application.Features.Products.Commands.CreateProduct;
+using EGStartups_Application.Features.Products.Commands.DeleteProduct;
+using EGStartups_Application.Features.Products.Commands.UpdateProduct;
+using EGStartups_Application.Features.Products.Contracts;
+using EGStartups_Application.Features.Products.Queries.GetMyProduct;
+using EGStartups_Application.Features.Products.Queries.GetMyProducts;
+using MediatR;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+
+namespace EGStartups_Api.Controllers;
+
+[Route("api/[controller]")]
+[ApiController]
+[Authorize]
+public sealed class ProductsController(IMediator mediator) : ControllerBase
+{
+    [HttpPost]
+    [ProducesResponseType(typeof(int), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Create(
+        [FromBody] CreateProductCommand command,
+        CancellationToken cancellationToken)
+    {
+        var productId = await mediator.Send(command, cancellationToken);
+
+        return CreatedAtAction(
+            nameof(GetById),
+            new { id = productId },
+            productId);
+    }
+
+    [HttpGet]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetAll(
+        CancellationToken cancellationToken)
+    {
+        var products = await mediator.Send(
+            new GetMyProductsQuery(),
+            cancellationToken);
+
+        return Ok(products);
+    }
+
+    [HttpGet("{id:int}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetById(
+        int id,
+        CancellationToken cancellationToken)
+    {
+        var product = await mediator.Send(
+            new GetMyProductQuery(id),
+            cancellationToken);
+
+        return Ok(product);
+    }
+
+    [HttpPut("{id:int}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Update(
+        int id,
+        [FromBody] UpdateProductRequest request,
+        CancellationToken cancellationToken)
+    {
+        var command = new UpdateProductCommand(
+            id,
+            request.Name,
+            request.Description,
+            request.Price,
+            request.Stock,
+            request.ReleaseDate,
+            request.CategoryId);
+
+        await mediator.Send(command, cancellationToken);
+
+        return NoContent();
+    }
+
+    [HttpDelete("{id:int}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Delete(
+        int id,
+        CancellationToken cancellationToken)
+    {
+        await mediator.Send(new DeleteProductCommand(id), cancellationToken);
+
+        return NoContent();
+    }
+}

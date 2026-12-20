@@ -56,6 +56,7 @@ namespace EGStartups_Persistence
                 .AddDefaultTokenProviders();
 
             services.AddScoped<IStartupRepository, StartupRepository>();
+            services.AddScoped<IProductRepository, ProductRepository>();
 
             return services;
 
