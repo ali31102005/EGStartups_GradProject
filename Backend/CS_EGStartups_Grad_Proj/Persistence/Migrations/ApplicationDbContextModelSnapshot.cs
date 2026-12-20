@@ -167,9 +167,9 @@ namespace EGStartups_Persistence.Migrations
                         .HasColumnType("nvarchar(2000)");
 
                     b.Property<bool>("IsActive")
-                        .ValueGeneratedOnAddOrUpdate()
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("bit")
-                        .HasComputedColumnSql("CASE WHEN [Stock] > 0 THEN CONVERT(bit, 1) ELSE CONVERT(bit, 0) END", true);
+                        .HasDefaultValue(true);
 
                     b.Property<string>("Name")
                         .IsRequired()

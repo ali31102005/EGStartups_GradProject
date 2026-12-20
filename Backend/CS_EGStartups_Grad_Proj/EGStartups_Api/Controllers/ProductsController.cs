@@ -1,5 +1,6 @@
 using EGStartups_Application.Features.Products.Commands.CreateProduct;
 using EGStartups_Application.Features.Products.Commands.DeleteProduct;
+using EGStartups_Application.Features.Products.Commands.SetProductStatus;
 using EGStartups_Application.Features.Products.Commands.UpdateProduct;
 using EGStartups_Application.Features.Products.Contracts;
 using EGStartups_Application.Features.Products.Queries.GetMyProduct;
@@ -33,7 +34,7 @@ public sealed class ProductsController(IMediator mediator) : ControllerBase
             productId);
     }
 
-    [HttpGet]
+    [HttpGet("my")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -95,6 +96,30 @@ public sealed class ProductsController(IMediator mediator) : ControllerBase
         CancellationToken cancellationToken)
     {
         await mediator.Send(new DeleteProductCommand(id), cancellationToken);
+
+        return NoContent();
+    }
+
+    [HttpPatch("{id:int}/status")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> SetStatus(
+        int id,
+        [FromBody] SetProductStatusRequest request,
+        CancellationToken cancellationToken)
+    {
+        var isActive = request.IsActive;
+
+        if (isActive is null)
+        {
+            return BadRequest("The IsActive field is required.");
+        }
+
+        await mediator.Send(
+            new SetProductStatusCommand(id, isActive.Value),
+            cancellationToken);
 
         return NoContent();
     }

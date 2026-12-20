@@ -34,11 +34,8 @@ public sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
         builder.Property(product => product.ReleaseDate)
             .HasColumnType("date");
 
-        // Persisted so availability can be filtered without evaluating stock at query time.
         builder.Property(product => product.IsActive)
-            .HasComputedColumnSql(
-                "CASE WHEN [Stock] > 0 THEN CONVERT(bit, 1) ELSE CONVERT(bit, 0) END",
-                stored: true);
+            .HasDefaultValue(true);
 
         builder.HasIndex(product => product.StartupId);
         builder.HasIndex(product => product.CategoryId);

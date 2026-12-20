@@ -22,7 +22,12 @@ namespace EGStartups_Domain.Entities
         
         public DateOnly? ReleaseDate { get; set; }
         
-        public bool IsActive { get; private set; }
+        public bool IsActive { get; private set; } = true;
+
+        public void SetActive(bool isActive)
+        {
+            IsActive = isActive;
+        }
 
         public int CategoryId { get; set; }
         public Category Category { get; set; } = null!;
