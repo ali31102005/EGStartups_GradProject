@@ -51,14 +51,7 @@ public sealed class CreateProductCommandHandler(
             Price = request.Price,
             Stock = request.Stock,
             ReleaseDate = request.ReleaseDate,
-            CategoryId = request.CategoryId,
-            Images = request.Images?
-                .Select(image => new ProductImage
-                {
-                    ImageUrl = image.ImageUrl.Trim(),
-                    AltText = image.AltText?.Trim()
-                })
-                .ToList() ?? []
+            CategoryId = request.CategoryId
         };
 
         await productRepository.AddAsync(product, cancellationToken);
