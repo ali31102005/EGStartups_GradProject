@@ -1,4 +1,5 @@
 using EGStartups_Domain.Entities;
+using EGStartups_Application.Features.Products.Queries.GetProducts;
 
 namespace EGStartups_Application.Common.Interfaces.Persistence;
 
@@ -11,6 +12,26 @@ public interface IProductRepository
     Task<Product?> GetByIdAndStartupIdTrackedAsync(
         int productId,
         Guid startupId,
+        CancellationToken cancellationToken);
+
+    Task<Product?> GetByIdAndStartupIdWithImagesAsync(
+        int productId,
+        Guid startupId,
+        CancellationToken cancellationToken);
+
+    Task<Product?> GetActiveByIdWithImagesAsync(
+        int productId,
+        CancellationToken cancellationToken);
+
+    Task<(IReadOnlyCollection<Product> Products, int TotalCount)> GetCatalogAsync(
+        string? search,
+        int? categoryId,
+        Guid? startupId,
+        decimal? minPrice,
+        decimal? maxPrice,
+        ProductSortBy sortBy,
+        int pageNumber,
+        int pageSize,
         CancellationToken cancellationToken);
 
     Task<bool> ExistsByStartupIdAndNameAsync(

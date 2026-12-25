@@ -3,4 +3,4 @@ using MediatR;
 
 namespace EGStartups_Application.Features.Products.Queries.GetMyProduct;
 
-public sealed record GetMyProductQuery(int Id) : IRequest<ProductResponse>;
+public sealed record GetMyProductQuery(int Id) : IRequest<ProductDetailsResponse>;

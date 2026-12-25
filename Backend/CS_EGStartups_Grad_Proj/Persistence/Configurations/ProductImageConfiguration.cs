@@ -21,7 +21,7 @@ public sealed class ProductImageConfiguration : IEntityTypeConfiguration<Product
         builder.HasIndex(image => image.ProductId);
 
         builder.HasOne<Product>()
-            .WithMany()
+            .WithMany(i => i.Images)
             .HasForeignKey(image => image.ProductId)
             .OnDelete(DeleteBehavior.Cascade);
     }

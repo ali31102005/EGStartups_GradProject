@@ -24,6 +24,17 @@ public sealed class CreateProductCommandValidator
 
         RuleFor(command => command.CategoryId)
             .GreaterThan(0);
+
+        RuleForEach(command => command.Images)
+            .ChildRules(image =>
+            {
+                image.RuleFor(item => item.ImageUrl)
+                    .NotEmpty()
+                    .MaximumLength(2048);
+
+                image.RuleFor(item => item.AltText)
+                    .MaximumLength(500);
+            });
     }
 
     private static bool HaveAtMostTwoDecimalPlaces(decimal price)

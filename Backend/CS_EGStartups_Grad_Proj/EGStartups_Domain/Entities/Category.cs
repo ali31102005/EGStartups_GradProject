@@ -17,6 +17,7 @@ public sealed class Category
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
 
     public Category? ParentCategory { get; set; }
+
     public ICollection<Product> Products { get; set; } = 
         new List<Product>();
 

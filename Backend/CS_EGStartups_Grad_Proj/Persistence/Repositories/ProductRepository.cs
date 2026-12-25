@@ -1,4 +1,5 @@
 using EGStartups_Application.Common.Interfaces.Persistence;
+using EGStartups_Application.Features.Products.Queries.GetProducts;
 using EGStartups_Domain.Entities;
 using EGStartups_Persistence.Data;
 using Microsoft.EntityFrameworkCore;
@@ -28,6 +29,94 @@ public sealed class ProductRepository(ApplicationDbContext context)
             product => product.Id == productId
                 && product.StartupId == startupId,
             cancellationToken);
+    }
+
+    public Task<Product?> GetByIdAndStartupIdWithImagesAsync(
+        int productId,
+        Guid startupId,
+        CancellationToken cancellationToken)
+    {
+        return context.Products
+            .AsNoTracking()
+            .Include(product => product.Images)
+            .FirstOrDefaultAsync(
+                product => product.Id == productId
+                    && product.StartupId == startupId,
+                cancellationToken);
+    }
+
+    public Task<Product?> GetActiveByIdWithImagesAsync(
+        int productId,
+        CancellationToken cancellationToken)
+    {
+        return context.Products
+            .AsNoTracking()
+            .Include(product => product.Images)
+            .FirstOrDefaultAsync(
+                product => product.Id == productId && product.IsActive,
+                cancellationToken);
+    }
+
+    public async Task<(IReadOnlyCollection<Product> Products, int TotalCount)>
+        GetCatalogAsync(
+            string? search,
+            int? categoryId,
+            Guid? startupId,
+            decimal? minPrice,
+            decimal? maxPrice,
+            ProductSortBy sortBy,
+            int pageNumber,
+            int pageSize,
+            CancellationToken cancellationToken)
+    {
+        var query = context.Products
+            .AsNoTracking()
+            .Where(product => product.IsActive);
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var searchTerm = search.Trim();
+            query = query.Where(product => product.Name.Contains(searchTerm));
+        }
+
+        if (categoryId.HasValue)
+        {
+            query = query.Where(product => product.CategoryId == categoryId.Value);
+        }
+
+        if (startupId.HasValue)
+        {
+            query = query.Where(product => product.StartupId == startupId.Value);
+        }
+
+        if (minPrice.HasValue)
+        {
+            query = query.Where(product => product.Price >= minPrice.Value);
+        }
+
+        if (maxPrice.HasValue)
+        {
+            query = query.Where(product => product.Price <= maxPrice.Value);
+        }
+
+        var totalCount = await query.CountAsync(cancellationToken);
+
+        query = sortBy switch
+        {
+            ProductSortBy.Price => query.OrderBy(product => product.Price)
+                .ThenBy(product => product.Id),
+            ProductSortBy.Popularity => query
+                .OrderByDescending(product => product.AmountOfPurchases)
+                .ThenByDescending(product => product.Id),
+            _ => query.OrderByDescending(product => product.Id)
+        };
+
+        var products = await query
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync(cancellationToken);
+
+        return (products, totalCount);
     }
 
     public Task<bool> ExistsByStartupIdAndNameAsync(

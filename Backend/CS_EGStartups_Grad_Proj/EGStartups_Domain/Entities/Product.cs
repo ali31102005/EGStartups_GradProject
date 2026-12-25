@@ -32,6 +32,9 @@ namespace EGStartups_Domain.Entities
         public int CategoryId { get; set; }
         public Category Category { get; set; } = null!;
 
+        public ICollection<ProductImage> Images { get; set; } =
+            new List<ProductImage>();
+
         public ICollection<ProductVariant> Variants { get; set; } =
             new List<ProductVariant>();
     }
